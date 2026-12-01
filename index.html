@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="Máy tính lương gross sang net theo quy định Việt Nam 2026–2027 · Vietnam gross-to-net salary calculator for 2026–2027">
+  <title>Máy tính lương Việt Nam 2026–2027 · Vietnam salary calculator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script>
+    try {
+      var savedTheme = localStorage.getItem("vn-salary-theme");
+      if (savedTheme === "light" || savedTheme === "dark") document.documentElement.dataset.theme = savedTheme;
+    } catch (error) { /* storage unavailable: follow the system theme */ }
+  </script>
+  <script defer src="rules.js"></script>
+  <script defer src="calculator.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+<noscript>
+  <div class="notice"><p>Cần bật JavaScript để dùng máy tính lương này. · Please enable JavaScript to use this calculator.</p></div>
+</noscript>
+  <header class="topbar">
+    <a class="wordmark" href="#top" id="top">
+      <span class="mark" aria-hidden="true">₫</span>
+      <span data-vi="Lương Việt Nam" data-en="Vietnam Salary">Lương Việt Nam</span>
+    </a>
+    <div class="tools">
+      <button class="pill" id="language-toggle" type="button" aria-label="Switch language">EN</button>
+      <button class="pill" id="theme-toggle" type="button" aria-label="Toggle color theme">
+        <span id="theme-icon" aria-hidden="true">◐</span>
+        <span class="theme-label" data-vi="Giao diện" data-en="Theme">Giao diện</span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <section class="intro">
+      <p class="eyebrow" data-vi="Công cụ tính lương · Quy định 2026–2027" data-en="Payroll calculator · 2026–2027 rules">Công cụ tính lương · Quy định 2026–2027</p>
+      <h1>
+        <span data-vi="Từ lương gross" data-en="From gross pay">Từ lương gross</span><br>
+        <span data-vi="đến thực nhận." data-en="to take-home.">đến thực nhận.</span>
+      </h1>
+      <p class="lede" data-vi="Ước tính thuế TNCN, bảo hiểm bắt buộc, đoàn phí và chi phí doanh nghiệp theo quy định tại Việt Nam. Dữ liệu nhập chỉ được xử lý trên trình duyệt của bạn." data-en="Estimate personal income tax, mandatory insurance, union dues, and employer cost under Vietnamese rules. What you type is processed only in your browser.">Ước tính thuế TNCN, bảo hiểm bắt buộc, đoàn phí và chi phí doanh nghiệp theo quy định tại Việt Nam. Dữ liệu nhập chỉ được xử lý trên trình duyệt của bạn.</p>
+    </section>
+
+    <aside class="notice" id="law-notice">
+      <span class="notice-icon" aria-hidden="true">!</span>
+      <p>
+        <strong data-vi="Lưu ý về 2027:" data-en="Note on 2027:">Lưu ý về 2027:</strong>
+        <span data-vi="Lương tối thiểu vùng 2027 và mức đóng quỹ tai nạn lao động từ 02/2027 đã có văn bản chính thức. Biểu thuế, tỷ lệ bảo hiểm và các quy định khác đang có hiệu lực tiếp tục áp dụng. Những mức chưa có văn bản riêng cho 2027 (mức tham chiếu cùng trần, sàn đóng bảo hiểm và đoàn phí suy ra từ đó; giảm trừ gia cảnh) dùng mức hiện hành và được đánh dấu “cần kiểm tra lại” trong mục Căn cứ pháp lý." data-en="The 2027 regional minimum wages and the workplace-accident fund rate from Feb 2027 have official instruments. Tax brackets, insurance rates, and the other rules in force continue to apply. Figures without a 2027-specific instrument (the reference level and the insurance ceiling, floor, and union dues derived from it; family deductions) use the current amounts and are flagged “needs rechecking” in the Legal basis section.">Lương tối thiểu vùng 2027 và mức đóng quỹ tai nạn lao động từ 02/2027 đã có văn bản chính thức. Biểu thuế, tỷ lệ bảo hiểm và các quy định khác đang có hiệu lực tiếp tục áp dụng. Những mức chưa có văn bản riêng cho 2027 (mức tham chiếu cùng trần, sàn đóng bảo hiểm và đoàn phí suy ra từ đó; giảm trừ gia cảnh) dùng mức hiện hành và được đánh dấu “cần kiểm tra lại” trong mục Căn cứ pháp lý.</span>
+      </p>
+    </aside>
+
+    <section class="print-inputs print-only" id="print-inputs" aria-label="Inputs"></section>
+
+    <div class="workspace">
+      <section class="panel input-panel" aria-labelledby="form-heading">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow" data-vi="Thông tin của bạn" data-en="Your details">Thông tin của bạn</p>
+            <h2 id="form-heading" data-vi="Thiết lập kỳ lương" data-en="Set up your pay">Thiết lập kỳ lương</h2>
+          </div>
+          <button type="button" class="text-button" id="clear-data" data-vi="Xóa dữ liệu đã lưu" data-en="Clear saved data">Xóa dữ liệu đã lưu</button>
+        </div>
+        <form id="salary-form" novalidate autocomplete="off">
+          <div id="fields"></div>
+          <p class="form-error" id="form-error" role="alert" hidden></p>
+          <p class="privacy-note" id="storage-note"></p>
+        </form>
+      </section>
+
+      <section class="panel results-panel" id="results" aria-labelledby="result-heading" aria-live="polite">
+        <div class="result-topline">
+          <p class="eyebrow" data-vi="Kết quả ước tính" data-en="Your estimate">Kết quả ước tính</p>
+          <button type="button" class="text-button" id="print-results" data-vi="In / lưu PDF" data-en="Print / save PDF">In / lưu PDF</button>
+        </div>
+        <h2 id="result-heading" class="sr-only" data-vi="Lương thực nhận" data-en="Take-home pay">Lương thực nhận</h2>
+        <p class="print-stamp print-only" id="print-stamp"></p>
+        <div class="net-card">
+          <span class="label" data-vi="Lương thực nhận (Net) / tháng" data-en="Estimated take-home (Net) / month">Lương thực nhận (Net) / tháng</span>
+          <strong id="net-result">—</strong>
+          <span class="net-subtitle" id="net-subtitle">—</span>
+        </div>
+        <p class="review-warning" id="review-warning" hidden></p>
+        <ul class="notes" id="result-notes"></ul>
+        <div id="result-details"></div>
+        <div class="comparison">
+          <h3 data-vi="So sánh quy định 2026 và 2027" data-en="Compare 2026 and 2027 rules">So sánh quy định 2026 và 2027</h3>
+          <p id="comparison-note"></p>
+          <div class="table-wrap"><table id="comparison-table"></table></div>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel legal-panel" id="legal" aria-labelledby="legal-heading">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow" data-vi="Minh bạch nguồn" data-en="Source notes">Minh bạch nguồn</p>
+          <h2 id="legal-heading" data-vi="Căn cứ pháp lý" data-en="Legal basis">Căn cứ pháp lý</h2>
+        </div>
+        <span class="review-date" id="review-date"></span>
+      </div>
+      <p class="legal-intro" id="legal-intro"></p>
+      <div class="table-wrap"><table class="figures-table" id="figures-table"></table></div>
+      <div class="source-grid" id="legal-sources"></div>
+      <p class="disclaimer" data-vi="Kết quả chỉ mang tính tham khảo, không thay thế tư vấn thuế, xác nhận của cơ quan bảo hiểm xã hội hay bảng lương chính thức của đơn vị. Cách tính thực tế còn phụ thuộc hồ sơ, quy chế doanh nghiệp, thời gian làm việc và hướng dẫn mới nhất của cơ quan có thẩm quyền." data-en="Results are for reference only and are not tax advice, a social-insurance determination, or an official payslip. Actual treatment depends on documents, employer policies, working time, and the latest guidance from the competent authorities.">Kết quả chỉ mang tính tham khảo, không thay thế tư vấn thuế, xác nhận của cơ quan bảo hiểm xã hội hay bảng lương chính thức của đơn vị. Cách tính thực tế còn phụ thuộc hồ sơ, quy chế doanh nghiệp, thời gian làm việc và hướng dẫn mới nhất của cơ quan có thẩm quyền.</p>
+    </section>
+  </main>
+
+  <footer>
+    <span data-vi="Máy tính lương Việt Nam" data-en="Vietnam salary calculator">Máy tính lương Việt Nam</span>
+    <span data-vi="Công cụ tham khảo độc lập · Không liên kết với cơ quan nhà nước" data-en="Independent reference tool · Not affiliated with any government agency">Công cụ tham khảo độc lập · Không liên kết với cơ quan nhà nước</span>
+  </footer>
+
+  <div class="net-bar" id="net-bar">
+    <div>
+      <span data-vi="Thực nhận / tháng" data-en="Take-home / month">Thực nhận / tháng</span>
+      <strong id="net-bar-value">—</strong>
+    </div>
+    <a href="#results" data-vi="Xem chi tiết" data-en="See details">Xem chi tiết</a>
+  </div>
+
+  <dialog class="help-dialog" id="help-dialog" aria-labelledby="help-title">
+    <div class="help-inner">
+      <div class="help-head">
+        <h3 id="help-title"></h3>
+        <button type="button" class="pill" id="help-close" data-vi="Đóng" data-en="Close">Đóng</button>
+      </div>
+      <div id="help-body"></div>
+    </div>
+  </dialog>
+</body>
+</html>
