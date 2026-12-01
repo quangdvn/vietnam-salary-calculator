@@ -281,7 +281,7 @@
    * cross-check sources, and a status flag ("ok" or "review").
    * ------------------------------------------------------------------ */
   const nf = (lang) => new Intl.NumberFormat(lang === "vi" ? "vi-VN" : "en-US", { maximumFractionDigits: 2 });
-  const vnd = (lang, value) => `${nf(lang).format(value)} ₫`;
+  const vnd = (lang, value) => `${nf(lang).format(value)}\u00a0₫`;
   const pct = (lang, value) => new Intl.NumberFormat(lang === "vi" ? "vi-VN" : "en-US", { style: "percent", maximumFractionDigits: 2 }).format(value);
   const both = (fn) => ({ vi: fn("vi"), en: fn("en") });
   const regionList = (table, lang) => [1, 2, 3, 4]

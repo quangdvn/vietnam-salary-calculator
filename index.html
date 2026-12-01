@@ -81,10 +81,12 @@
         </div>
         <h2 id="result-heading" class="sr-only" data-vi="Lương thực nhận" data-en="Take-home pay">Lương thực nhận</h2>
         <p class="print-stamp print-only" id="print-stamp"></p>
-        <div class="net-card">
-          <span class="label" data-vi="Lương thực nhận (Net) / tháng" data-en="Estimated take-home (Net) / month">Lương thực nhận (Net) / tháng</span>
-          <strong id="net-result">—</strong>
-          <span class="net-subtitle" id="net-subtitle">—</span>
+        <div class="net-sticky">
+          <div class="net-card">
+            <span class="label" data-vi="Lương thực nhận (Net) / tháng" data-en="Estimated take-home (Net) / month">Lương thực nhận (Net) / tháng</span>
+            <strong id="net-result">—</strong>
+            <span class="net-subtitle" id="net-subtitle">—</span>
+          </div>
         </div>
         <p class="review-warning" id="review-warning" hidden></p>
         <ul class="notes" id="result-notes"></ul>
@@ -113,7 +115,7 @@
   </main>
 
   <footer>
-    <span data-vi="Máy tính lương Việt Nam" data-en="Vietnam salary calculator">Máy tính lương Việt Nam</span>
+    <span><span data-vi="Máy tính lương Việt Nam" data-en="Vietnam salary calculator">Máy tính lương Việt Nam</span> · <span class="footer-review" id="footer-review">Số liệu được đối chiếu đến ngày <time datetime="2026-12-01">01/12/2026</time></span></span>
     <span data-vi="Công cụ tham khảo độc lập · Không liên kết với cơ quan nhà nước" data-en="Independent reference tool · Not affiliated with any government agency">Công cụ tham khảo độc lập · Không liên kết với cơ quan nhà nước</span>
   </footer>
 

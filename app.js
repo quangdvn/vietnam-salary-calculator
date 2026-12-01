@@ -31,8 +31,17 @@
   }
   const locale = () => (language === "vi" ? "vi-VN" : "en-US");
   const fmtNumber = (value) => new Intl.NumberFormat(locale(), { maximumFractionDigits: 2 }).format(value);
-  const money = (value) => `${new Intl.NumberFormat(locale(), { maximumFractionDigits: 0 }).format(Math.round(value) || 0)} ₫`;
+  // A no-break space keeps "₫" on the same line as its amount.
+  const money = (value) => `${new Intl.NumberFormat(locale(), { maximumFractionDigits: 0 }).format(Math.round(value) || 0)}\u00a0₫`;
   const percent = (value) => new Intl.NumberFormat(locale(), { style: "percent", maximumFractionDigits: 2 }).format(value);
+  const reviewedOn = () => {
+    const [day, month, year] = rules.reviewDate.split("/").map(Number);
+    const options = language === "vi"
+      ? { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "UTC" }
+      : { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" };
+    return new Intl.DateTimeFormat(language === "vi" ? "vi-VN" : "en-GB", options).format(new Date(Date.UTC(year, month - 1, day)));
+  };
+  const reviewedOnISO = () => rules.reviewDate.split("/").reverse().join("-");
 
   function el(tag, props, ...children) {
     const node = document.createElement(tag);
@@ -516,12 +525,15 @@
         inputmode: def.type === "integer" ? "numeric" : "decimal", value: def.def
       });
       wrap.append(control);
-      if (def.type === "money") wrap.append(el("output", { class: "money-preview", id: `${def.id}-preview`, for: def.id }));
     }
+    // Preview, note, and error share one grid row so controls stay aligned across columns.
+    const meta = el("div", { class: "field-meta" });
+    if (def.type === "money") meta.append(el("output", { class: "money-preview", id: `${def.id}-preview`, for: def.id }));
     const noteNode = bilingual(el("p", { class: "field-note", id: `${def.id}-note` }), def.note);
     const errorNode = el("p", { class: "field-error", id: `${def.id}-error`, hidden: true, role: "alert" });
     control.setAttribute("aria-describedby", `${def.id}-note ${def.id}-error`);
-    wrap.append(noteNode, errorNode);
+    meta.append(noteNode, errorNode);
+    wrap.append(meta);
     return wrap;
   }
 
@@ -730,12 +742,15 @@
 
     const taxTitle = L("Thuế thu nhập cá nhân", "Personal income tax");
     if (result.taxMethod === "progressive") {
-      const rows = result.taxBreakdown.filter((b) => b.taxable > 0).map((b, index) => {
-        const upper = b.upper === Infinity ? L("trở lên", "and above") : money(b.upper);
+      const rows = result.taxBreakdown.filter((b) => b.taxable > 0).map((b) => {
+        const range = b.upper === Infinity
+          ? `${L("Trên", "Above")} ${money(b.lower)}`
+          : `${fmtNumber(b.lower)}\u00a0– ${money(b.upper)}`;
         return el("div", { class: "bracket-row" },
-          el("span", { text: `${L("Bậc", "Tier")} ${result.taxBreakdown.indexOf(b) + 1} (${percent(b.rate)}): ${money(b.lower)} – ${upper}` }),
-          el("span", { text: `${money(b.taxable)} × ${percent(b.rate)}` }),
-          el("span", { text: money(b.tax) }));
+          el("span", { class: "bracket-tier", text: `${L("Bậc", "Tier")} ${result.taxBreakdown.indexOf(b) + 1} · ${percent(b.rate)}` }),
+          el("span", { class: "bracket-tax", text: money(b.tax) }),
+          el("span", { class: "bracket-range", text: range }),
+          el("span", { class: "bracket-calc", text: `${money(b.taxable)} × ${percent(b.rate)}` }));
       });
       host.append(group(`${taxTitle} — ${L("theo bậc", "by bracket")}`, rows.length ? rows : el("p", { class: "field-note", text: L("Thu nhập tính thuế bằng 0, không phát sinh thuế.", "Taxable base is zero, so no tax is due.") }), row(L("Thuế TNCN phải khấu trừ", "Personal income tax withheld"), money(result.pit), { total: true })));
     } else {
@@ -833,8 +848,9 @@
         text = tr(["Có thay đổi", "Changed"]);
         cls = "";
       }
-      body.append(el("tr", {}, el("td", { text: tr(spec.label) }), el("td", { class: "num", text: shown(a) }),
-        el("td", { class: "num", text: shown(b) }), el("td", { class: `num diff ${cls}`, text })));
+      const changeLabel = tr(["Chênh lệch", "Change"]);
+      body.append(el("tr", {}, el("td", { text: tr(spec.label) }), el("td", { class: "num", "data-label": String(first.year), text: shown(a) }),
+        el("td", { class: "num", "data-label": String(second.year), text: shown(b) }), el("td", { class: `num diff ${cls}`, "data-label": changeLabel, text })));
     }
     table.append(body);
   }
@@ -847,23 +863,24 @@
     const key = `${language}|${year}|${month}`;
     if (key === legalKey) return legalFigures;
     const figures = rules.figures(year, month);
-    $("review-date").textContent = `${tr(["Rà soát", "Reviewed"])}: ${rules.reviewDate}`;
+    $("review-date").textContent = `${tr(["Rà soát", "Reviewed"])}: ${reviewedOn()}`;
     $("legal-intro").textContent = tr([
       `Các mức dưới đây là bộ số liệu đang được dùng cho kỳ ${String(month).padStart(2, "0")}/${year}. Mỗi con số ghi văn bản, ngày hiệu lực và nguồn đối chiếu; số liệu chưa có văn bản chính thức cho kỳ này được dùng theo mức hiện hành gần nhất và đánh dấu “cần kiểm tra lại”. Tên văn bản pháp luật giữ nguyên tiếng Việt.`,
       `These are the figures used for the ${String(month).padStart(2, "0")}/${year} period. Each figure lists its instrument, effective date, and cross-checked sources; figures without an official instrument for this period use the latest rule in force and are flagged “needs rechecking”. Legal instrument names stay in Vietnamese.`
     ]);
     const table = $("figures-table");
     table.replaceChildren();
-    table.append(el("thead", {}, el("tr", {}, ...[["Khoản mục", "Item"], ["Mức áp dụng", "Applied value"], ["Văn bản", "Instrument"], ["Hiệu lực", "Effective"], ["Nguồn đối chiếu", "Sources"], ["Trạng thái", "Status"]].map((pair) => el("th", { text: tr(pair) })))));
+    const heads = [["Khoản mục", "Item"], ["Mức áp dụng", "Applied value"], ["Văn bản", "Instrument"], ["Hiệu lực", "Effective"], ["Nguồn đối chiếu", "Sources"], ["Trạng thái", "Status"]].map(tr);
+    table.append(el("thead", {}, el("tr", {}, ...heads.map((text) => el("th", { text })))));
     const body = el("tbody");
     for (const f of figures) {
       const ok = f.status === "ok";
       body.append(el("tr", {},
         el("td", { text: tr([f.label.vi, f.label.en]) }),
-        el("td", { text: tr([f.value.vi, f.value.en]) }),
-        el("td", { text: loc(f.basis) }),
-        el("td", { text: loc(f.effective) }),
-        el("td", { class: "links" }, f.links.map(([text, url]) => el("a", { href: url, target: "_blank", rel: "noopener noreferrer", text }))),
+        el("td", { "data-label": heads[1], text: tr([f.value.vi, f.value.en]) }),
+        el("td", { "data-label": heads[2], text: loc(f.basis) }),
+        el("td", { "data-label": heads[3], text: loc(f.effective) }),
+        el("td", { class: "links", "data-label": heads[4] }, f.links.map(([text, url]) => el("a", { href: url, target: "_blank", rel: "noopener noreferrer", text }))),
         el("td", {}, el("span", { class: `badge ${ok ? "ok" : "review"}`, text: ok ? tr(["Đã đối chiếu", "Cross-checked"]) : tr(["Cần kiểm tra lại", "Needs rechecking"]) }),
           f.reason ? el("span", { class: "reason", text: tr([f.reason.vi, f.reason.en]) }) : null)));
     }
@@ -918,7 +935,7 @@
     });
     host.append(el("h2", { text: tr(["Dữ liệu đầu vào", "Inputs"]) }),
       el("dl", {}, items.map(([term, value]) => el("div", {}, el("dt", { text: term }), el("dd", { text: String(value) })))));
-    $("print-stamp").textContent = `${tr(["Lập ngày", "Generated"])} ${new Date().toLocaleString(locale())} — ${tr(["Kết quả chỉ mang tính tham khảo.", "For reference only."])}`;
+    $("print-stamp").textContent = `${tr(["Lập ngày", "Generated"])} ${new Date().toLocaleString(locale())} · ${reviewSentence()} — ${tr(["Kết quả chỉ mang tính tham khảo.", "For reference only."])}`;
   }
 
   // ---------------------------------------------------------------- update pipeline
@@ -1007,9 +1024,18 @@
   }
 
   // ---------------------------------------------------------------- language and theme
+  const reviewSentence = () => tr([`Số liệu được đối chiếu đến ngày ${reviewedOn()}`, `Figures fact-checked as of ${reviewedOn()}`]);
+
+  function renderReviewStamp() {
+    $("footer-review").replaceChildren(
+      tr(["Số liệu được đối chiếu đến ngày ", "Figures fact-checked as of "]),
+      el("time", { datetime: reviewedOnISO(), text: reviewedOn() }));
+  }
+
   function applyLanguage() {
     document.documentElement.lang = language;
     document.querySelectorAll("[data-vi][data-en]").forEach((node) => { node.textContent = node.dataset[language]; });
+    renderReviewStamp();
     document.querySelectorAll(".help-button").forEach((button) => {
       button.setAttribute("aria-label", `${tr(["Giải thích", "Explain"])}: ${labelOf(button.dataset.help)}`);
     });
